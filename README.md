@@ -1,19 +1,9 @@
 # 赛博琥珀
 
-个人娱乐档案馆，记录游戏、电影和剧集，也给每部作品留下评分与碎碎念。原生 HTML / CSS / JavaScript，无构建步骤、无后端。
+赛博琥珀是一个持续扩展的个人兴趣档案：目前包括游戏和电影相关，未来将会加入更多内容！
 
 - 在线访问：<https://doerrin.github.io/>
 - 源码仓库：<https://github.com/Doerrin/Doerrin.github.io>
-
-## 本地预览
-
-页面通过 `fetch` 读取 `data/` 下的 JSON，不能直接双击 `index.html`。在仓库根目录运行：
-
-```powershell
-python -m http.server 8000
-```
-
-打开 <http://localhost:8000/>。网站本身不需要安装依赖。
 
 ## 文档
 
@@ -21,7 +11,8 @@ python -m http.server 8000
 
 ## 素材与许可
 
-封面与头像来自本地收录、SteamDB 或 Steam 官方资源，版权归原权利人，仅作个人展示；如有不当请告知更换或移除。代码采用 [MIT License](LICENSE)，第三方图片不包含在授权范围内。
+- 封面与头像来自本地收录、SteamDB 或 Steam 官方资源，版权归原权利人，仅作个人展示；如有不当请告知更换或移除。
+- 代码采用 [MIT License](LICENSE)，第三方图片不包含在授权范围内。
 
 ## AI 辅助说明
 
