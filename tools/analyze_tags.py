@@ -43,8 +43,8 @@ print(f'\n评分范围: {min(scores)} ~ {max(scores)}')
 ach_count = sum(1 for item in data if item.get('achievement'))
 print(f'全成就: {ach_count}/{len(data)}')
 
-# cover/steamDB统计
+# 封面来源统计
 has_cover = sum(1 for item in data if item.get('cover'))
-has_steam = sum(1 for item in data if item.get('steamDb'))
+has_steam = sum(1 for item in data if item.get('steamAppId'))
 print(f'有本地封面: {has_cover}/{len(data)}')
-print(f'有steamDB: {has_steam}/{len(data)}')
+print(f'有 Steam 竖版封面来源: {has_steam}/{len(data)}')

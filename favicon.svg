@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <mask id="amber-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#000"/>
+      <circle cx="32" cy="32" r="28" fill="#fff"/>
+      <path d="M32 3 C47 3 61 17 61 32 C61 48 47 61 31 61 C16 61 3 48 3 34 C3 21 13 10 27 7" fill="none" stroke="#000" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M34 15 C43 15 51 23 51 33 C51 43 43 50 34 50 C25 50 19 44 19 36 C19 29 24 23 32 23 C38 23 42 28 42 34 C42 38 39 41 35 41" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <rect width="64" height="64" fill="#c17a2b" mask="url(#amber-mask)"/>
+</svg>

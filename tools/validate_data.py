@@ -1,0 +1,179 @@
+"""Validate the JSON content files used by the static site."""
+
+from __future__ import annotations
+
+import json
+import struct
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data"
+CATEGORIES = {
+    "games": {"achievement": True},
+    "movies": {"achievement": False},
+    "tv": {"achievement": False},
+}
+
+
+def image_size(path: Path) -> tuple[int, int] | None:
+    data = path.read_bytes()
+    if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
+        width, height = struct.unpack(">II", data[16:24])
+        return width, height
+    if data.startswith(b"\xff\xd8"):
+        index = 2
+        while index < len(data):
+            if data[index] != 0xFF:
+                index += 1
+                continue
+            while index < len(data) and data[index] == 0xFF:
+                index += 1
+            if index >= len(data):
+                break
+            marker = data[index]
+            index += 1
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3):
+                if index + 5 > len(data):
+                    break
+                height, width = struct.unpack(">HH", data[index + 3:index + 7])
+                return width, height
+            if marker in (0xD8, 0xD9):
+                continue
+            if index + 2 > len(data):
+                break
+            segment_length = struct.unpack(">H", data[index:index + 2])[0]
+            index += segment_length
+    return None
+
+
+def validate_category(slug: str) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    path = DATA_DIR / f"{slug}.json"
+    if not path.is_file():
+        return [f"{slug}: 找不到 {path.name}"], warnings
+
+    try:
+        items = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"{slug}: JSON 解析失败：{exc}"], warnings
+    if not isinstance(items, list):
+        return [f"{slug}: 顶层必须是数组"], warnings
+
+    expected_keys = {"id", "title", "category", "score", "tags", "review", "cover"}
+    if CATEGORIES[slug]["achievement"]:
+        expected_keys |= {"achievement", "steamAppId"}
+
+    ids: Counter[int] = Counter()
+    for index, item in enumerate(items):
+        prefix = f"{slug}[{index}]"
+        if not isinstance(item, dict):
+            errors.append(f"{prefix}: 条目必须是对象")
+            continue
+
+        unknown = set(item) - expected_keys
+        if unknown:
+            errors.append(f"{prefix}: 未定义字段 {sorted(unknown)}")
+
+        item_id = item.get("id")
+        if not isinstance(item_id, int) or isinstance(item_id, bool):
+            errors.append(f"{prefix}: id 必须是整数")
+        else:
+            ids[item_id] += 1
+            prefix = f"{slug}/{item_id}"
+
+        if item.get("category") != slug:
+            errors.append(f"{prefix}: category 应为 {slug!r}")
+
+        title = item.get("title")
+        if not isinstance(title, str) or not title.strip():
+            errors.append(f"{prefix}: title 必须是非空字符串")
+
+        score = item.get("score")
+        if (
+            not isinstance(score, (int, float))
+            or isinstance(score, bool)
+            or not 0 <= score <= 10
+        ):
+            errors.append(f"{prefix}: score 必须是 0–10 的数字")
+
+        tags = item.get("tags")
+        if not isinstance(tags, list) or not all(isinstance(tag, str) and tag.strip() for tag in tags):
+            errors.append(f"{prefix}: tags 必须是非空字符串数组")
+        elif len(set(tags)) != len(tags):
+            warnings.append(f"{prefix}: tags 里有重复项")
+
+        if not isinstance(item.get("review"), str):
+            errors.append(f"{prefix}: review 必须是字符串（可为空）")
+
+        cover = item.get("cover")
+        if not isinstance(cover, str):
+            errors.append(f"{prefix}: cover 必须是字符串")
+        elif cover:
+            if cover.startswith(("/", "http:", "https:", "data:")):
+                errors.append(f"{prefix}: cover 应使用仓库内相对路径")
+            else:
+                cover_path = ROOT / cover
+                if not cover_path.is_file():
+                    errors.append(f"{prefix}: 封面文件不存在：{cover}")
+                else:
+                    size = image_size(cover_path)
+                    if size and abs(size[0] / size[1] - 2 / 3) > 0.02:
+                        warnings.append(
+                            f"{prefix}: 本地封面 {cover} 不是 2:3（{size[0]}×{size[1]}），"
+                            "页面会完整显示并留白"
+                        )
+
+        if slug == "games":
+            if not isinstance(item.get("achievement"), bool):
+                errors.append(f"{prefix}: achievement 必须是布尔值")
+            steam_app_id = item.get("steamAppId")
+            if steam_app_id is not None and (
+                not isinstance(steam_app_id, int)
+                or isinstance(steam_app_id, bool)
+                or steam_app_id <= 0
+            ):
+                errors.append(f"{prefix}: steamAppId 必须是正整数")
+            if not steam_app_id and not cover:
+                warnings.append(f"{prefix}: 没有可用的封面来源")
+        else:
+            if "achievement" in item:
+                errors.append(f"{prefix}: 只有游戏可以包含 achievement")
+            if "steamAppId" in item:
+                errors.append(f"{prefix}: 只有游戏可以包含 steamAppId")
+
+    for item_id, count in ids.items():
+        if count > 1:
+            errors.append(f"{slug}: id {item_id} 出现 {count} 次")
+
+    return errors, warnings
+
+
+def main() -> int:
+    total_errors = 0
+    total_warnings = 0
+    for slug in CATEGORIES:
+        errors, warnings = validate_category(slug)
+        path = DATA_DIR / f"{slug}.json"
+        count = 0
+        if path.is_file():
+            try:
+                count = len(json.loads(path.read_text(encoding="utf-8")))
+            except (json.JSONDecodeError, TypeError):
+                pass
+        print(f"{slug}: {count} items, {len(errors)} errors, {len(warnings)} warnings")
+        for message in errors:
+            print(f"  ERROR   {message}")
+        for message in warnings:
+            print(f"  WARNING {message}")
+        total_errors += len(errors)
+        total_warnings += len(warnings)
+
+    print(f"Total: {total_errors} errors, {total_warnings} warnings")
+    return 1 if total_errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
