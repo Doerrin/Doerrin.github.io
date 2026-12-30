@@ -25,6 +25,7 @@
 
 - 样式拆分为 tokens、基础、布局、组件与页面文件；脚本拆分为路由、数据、偏好与页面/组件模块，移除旧的大文件。
 - 新增 `tools/validate_data.py` 数据校验脚本，并更新标签统计脚本。
+- 部署方式切换为 GitHub Actions 静态站点工作流，使用官方 Pages Actions，并添加 `.nojekyll`。
 - 整理 README、维护约定、路线图与更新日志，添加 MIT License 和 `.gitignore`。
 
 ## 2026-06-30
