@@ -33,7 +33,28 @@ python -m http.server 8000
 
 访问 <http://localhost:8000/>。涉及数据或筛选时，至少检查修改的分类、搜索和详情页是否正常；涉及脚本时，用 `python tools/<脚本名>.py` 确认可以运行。
 
+数据修改后运行：
+
+```powershell
+python tools/validate_data.py
+```
+
+它会检查字段、ID、评分、标签、全成就类型以及本地封面文件是否存在。出现 `errors` 时先修复再提交。
+
 提交前用 `git status` 和 `git diff` 核对改动，确保没有把 `.venv/`、缓存或无关修改带进去。
+
+## 前端结构
+
+- `css/tokens.css`：颜色、圆角、阴影、间距、密度和明暗主题的变量；
+- `css/base.css`、`layout.css`、`components.css`、`pages.css`：基础样式、页面骨架、组件和页面；
+- `js/config.js`：分类配置，当前开放 `games` 与 `movies`，`tv` 数据保留但暂不显示；
+- `js/data.js`：加载可见分类并建立按分类、ID 查找的索引；
+- `js/router.js`：hash 路由与浏览器前进后退；
+- `js/pages/`：首页、分类、搜索、关于页面；
+- `js/components/`：统一作品卡片、详情弹层、封面过渡动画和设置面板；
+- `index.html` 内的 SVG 图标库：界面操作图标统一使用这里的线条图标。
+
+新增作品分类时，先在配置表注册分类、数据文件和图标，再增加对应页面模块；旅游足迹地图、项目展示这类结构不同的内容使用独立页面模块，不强行套用作品卡片的数据结构。
 
 ## 内容数据
 
@@ -41,17 +62,17 @@ python -m http.server 8000
 
 | 字段 | 说明 |
 |------|------|
-| `id` | 数字，在同一个 `type` 内唯一；不同分类之间可以重复 |
+| `id` | 数字，在同一个 `category` 内唯一；不同分类之间可以重复 |
 | `title` | 作品名 |
-| `type` | `游戏` / `电影` / `电视剧` |
-| `score` | 数字评分 |
+| `category` | `games` / `movies` / `tv`，与文件名一致 |
+| `score` | 0–10 的数字评分 |
 | `tags` | 字符串数组 |
-| `comment` | 短评，可为空字符串 |
-| `achievement` | 是否全成就，目前只有游戏使用 |
-| `cover` | 本地封面路径；没有时为空字符串 |
-| `steamDb` | SteamDB 的 `/app/<id>` 链接，目前只有游戏使用；游戏卡片会据此加载 Steam 封面 |
+| `review` | 短评，可为空字符串 |
+| `achievement` | 布尔值，仅 `games` 使用；`true` 时卡片右上角显示奖杯 |
+| `cover` | 本地封面路径，推荐 2:3 竖版；没有时为空字符串 |
+| `steamAppId` | Steam App ID，仅 `games` 使用；用于加载 Steam 竖版库封面 |
 
-修改后要确认 JSON 仍然能被解析。新增封面放进 `covers/`，引用路径使用相对网站根目录的写法；第三方图片不要标成自己的原创或开源素材。
+游戏封面按 `steamAppId` 请求 Steam 的 `library_600x900.jpg`，失败时回退到本地 `cover`，再失败显示统一占位图。封面始终完整显示，不裁切；本地封面比例不是 2:3 时会留白并产生校验警告。第三方图片不要标成自己的原创或开源素材。
 
 ## 提交信息
 
