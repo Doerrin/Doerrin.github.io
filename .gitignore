@@ -1,0 +1,10 @@
+# 本地 Python 环境，只供辅助脚本使用
+.venv/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 操作系统或编辑器生成的本地文件
+.DS_Store
+Thumbs.db
