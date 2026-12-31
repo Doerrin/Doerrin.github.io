@@ -22,12 +22,15 @@
 - 排除 4 个创作/工具软件、《双人成行》通行证及已收录同作的 Skyrim 特别版。
 - 新增“项目”栏目：从 GitHub 公开仓库接口读取并快照当前 2 个公开仓库，卡片展示语言与 Stars，详情展示描述、语言、Forks、最近推送、许可证与 Topics，并提供 GitHub / 站点入口。
 - 项目卡片沿用 2:3 竖版封面和共享元素过渡动画，封面根据仓库主语言自动生成。
+- 电影栏目新增《黑鹰坠落》《黄金三镖客》《回到未来》，评分暂为 0、评价为空；海报取自 TMDB，使用其图片 CDN 的远程 2:3 地址，不把图片存入仓库。
+- “关于”页补充 TMDB 官方 logo 与 API 声明，说明电影封面与类型数据的来源。
 
 ### 工程与文档
 
 - 样式拆分为 tokens、基础、布局、组件与页面文件；脚本拆分为路由、数据、偏好与页面/组件模块，移除旧的大文件。
 - 新增 `tools/validate_data.py` 数据校验脚本，并更新标签统计脚本。
 - 新增 `tools/sync_projects.py`，用于从 GitHub 公开仓库同步 `data/projects.json`。
+- 新增 `tools/sync_tmdb.py`，可按电影 `tmdbId` 同步远程海报，默认保留手写标签；数据校验支持 HTTPS 封面地址。
 - 部署方式切换为 GitHub Actions 静态站点工作流，使用官方 Pages Actions，并添加 `.nojekyll`。
 - 整理 README、维护约定、路线图与更新日志，添加 MIT License 和 `.gitignore`。
 

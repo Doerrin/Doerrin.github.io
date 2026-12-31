@@ -11,7 +11,8 @@
 
 ## 素材与许可
 
-- 封面与头像来自本地收录、SteamDB 或 Steam 官方资源，版权归原权利人，仅作个人展示；如有不当请告知更换或移除。
+- 封面与头像来自本地文件、TMDB、SteamDB 或 Steam 官方资源，版权归原权利人，仅作个人展示；如有不当请告知更换或移除。
+- 电影海报与类型数据来自 [TMDB](https://www.themoviedb.org/)；TMDB 的 logo 与 API 声明见站内“关于”页。
 - 代码采用 [MIT License](LICENSE)，第三方图片不包含在授权范围内。
 
 ## AI 辅助说明

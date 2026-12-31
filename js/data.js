@@ -11,7 +11,8 @@ function normalizeItem(raw, category) {
     review: typeof raw.review === 'string' ? raw.review : '',
     achievement: category.supportsAchievement ? raw.achievement === true : undefined,
     cover: typeof raw.cover === 'string' ? raw.cover : '',
-    steamAppId: Number.isInteger(raw.steamAppId) ? raw.steamAppId : undefined
+    steamAppId: Number.isInteger(raw.steamAppId) ? raw.steamAppId : undefined,
+    tmdbId: Number.isInteger(raw.tmdbId) ? raw.tmdbId : undefined
   };
 }
 

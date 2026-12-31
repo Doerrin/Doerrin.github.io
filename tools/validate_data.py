@@ -7,6 +7,7 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
@@ -65,6 +66,8 @@ def validate_category(slug: str) -> tuple[list[str], list[str]]:
     expected_keys = {"id", "title", "category", "score", "tags", "review", "cover"}
     if CATEGORIES[slug]["achievement"]:
         expected_keys |= {"achievement", "steamAppId"}
+    else:
+        expected_keys.add("tmdbId")
 
     ids: Counter[int] = Counter()
     for index, item in enumerate(items):
@@ -112,8 +115,16 @@ def validate_category(slug: str) -> tuple[list[str], list[str]]:
         if not isinstance(cover, str):
             errors.append(f"{prefix}: cover 必须是字符串")
         elif cover:
-            if cover.startswith(("/", "http:", "https:", "data:")):
-                errors.append(f"{prefix}: cover 应使用仓库内相对路径")
+            parsed = urlsplit(cover)
+            if parsed.scheme:
+                if parsed.scheme != "https" or not parsed.netloc:
+                    errors.append(
+                        f"{prefix}: cover 必须是 HTTPS 远程地址或仓库内相对路径"
+                    )
+            elif cover.startswith(("/", "\\")):
+                errors.append(
+                    f"{prefix}: cover 必须是 HTTPS 远程地址或仓库内相对路径"
+                )
             else:
                 cover_path = ROOT / cover
                 if not cover_path.is_file():
@@ -125,6 +136,14 @@ def validate_category(slug: str) -> tuple[list[str], list[str]]:
                             f"{prefix}: 本地封面 {cover} 不是 2:3（{size[0]}×{size[1]}），"
                             "页面会完整显示并留白"
                         )
+
+        tmdb_id = item.get("tmdbId")
+        if tmdb_id is not None and (
+            not isinstance(tmdb_id, int)
+            or isinstance(tmdb_id, bool)
+            or tmdb_id <= 0
+        ):
+            errors.append(f"{prefix}: tmdbId 必须是正整数")
 
         if slug == "games":
             if not isinstance(item.get("achievement"), bool):
