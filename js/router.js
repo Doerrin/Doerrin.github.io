@@ -19,6 +19,11 @@ export function parseRoute(hash = location.hash || '#/') {
   if (parts[0] === 'search' && parts.length === 1) {
     return { kind: 'search', query: new URLSearchParams(queryPart).get('q') || '' };
   }
+  if (parts[0] === 'projects' && parts.length === 1) return { kind: 'projects' };
+  if (parts[0] === 'project' && parts.length === 2) {
+    const id = Number(parts[1]);
+    if (Number.isInteger(id)) return { kind: 'project', id };
+  }
   if (parts.length === 1) return { kind: 'collection', category: parts[0] };
   if (parts[0] === 'detail' && parts.length === 3) {
     const id = Number(parts[2]);

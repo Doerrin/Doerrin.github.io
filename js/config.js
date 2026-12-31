@@ -31,7 +31,13 @@ export const CATEGORIES = Object.freeze([
 
 export const CATEGORY_MAP = new Map(CATEGORIES.map(category => [category.slug, category]));
 
+export const PROJECTS = Object.freeze({
+  slug: 'projects',
+  title: '项目',
+  icon: 'folder',
+  file: 'data/projects.json'
+});
+
 export const PLANNED_SECTIONS = Object.freeze([
-  { key: 'travel', label: '足迹', icon: 'map', description: '旅游足迹地图，规划中' },
-  { key: 'projects', label: '项目', icon: 'folder', description: '项目展示，规划中' }
+  { key: 'travel', label: '足迹', icon: 'map', description: '旅游足迹地图，规划中' }
 ]);

@@ -1,6 +1,6 @@
 # 赛博琥珀
 
-赛博琥珀是一个持续扩展的个人兴趣档案：目前包括游戏和电影相关，未来将会加入更多内容！
+赛博琥珀是一个持续扩展的个人兴趣档案：目前包括游戏、电影和 GitHub 公开项目，未来将会加入更多内容！
 
 - 在线访问：<https://doerrin.github.io/>
 - 源码仓库：<https://github.com/Doerrin/Doerrin.github.io>

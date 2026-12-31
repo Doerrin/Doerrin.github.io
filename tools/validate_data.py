@@ -151,6 +151,65 @@ def validate_category(slug: str) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
+def validate_projects() -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    path = DATA_DIR / "projects.json"
+    if not path.is_file():
+        return ["projects: 找不到 projects.json"], warnings
+    try:
+        projects = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"projects: JSON 解析失败：{exc}"], warnings
+    if not isinstance(projects, list):
+        return ["projects: 顶层必须是数组"], warnings
+
+    expected_keys = {
+        "id", "name", "fullName", "description", "url", "homepage",
+        "language", "topics", "stars", "forks", "fork", "archived",
+        "createdAt", "updatedAt", "pushedAt", "defaultBranch", "license"
+    }
+    seen: set[int] = set()
+    for index, project in enumerate(projects):
+        prefix = f"projects[{index}]"
+        if not isinstance(project, dict):
+            errors.append(f"{prefix}: 条目必须是对象")
+            continue
+        unknown = set(project) - expected_keys
+        if unknown:
+            warnings.append(f"{prefix}: 含有未定义字段 {sorted(unknown)}")
+        project_id = project.get("id")
+        if not isinstance(project_id, int) or isinstance(project_id, bool):
+            errors.append(f"{prefix}: id 必须是整数")
+        elif project_id in seen:
+            errors.append(f"{prefix}: id {project_id} 重复")
+        else:
+            seen.add(project_id)
+            prefix = f"projects/{project_id}"
+        if not isinstance(project.get("name"), str) or not project["name"].strip():
+            errors.append(f"{prefix}: name 必须是非空字符串")
+        url = project.get("url")
+        if not isinstance(url, str) or not url.startswith("https://github.com/"):
+            errors.append(f"{prefix}: url 必须是 GitHub 仓库地址")
+        homepage = project.get("homepage")
+        if not isinstance(homepage, str) or (homepage and not homepage.startswith(("http://", "https://"))):
+            errors.append(f"{prefix}: homepage 必须是空字符串或 http(s) 地址")
+        if not isinstance(project.get("topics"), list) or not all(isinstance(t, str) for t in project["topics"]):
+            errors.append(f"{prefix}: topics 必须是字符串数组")
+        for field in ("stars", "forks"):
+            value = project.get(field)
+            if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                errors.append(f"{prefix}: {field} 必须是非负整数")
+        for field in ("fork", "archived"):
+            if not isinstance(project.get(field), bool):
+                errors.append(f"{prefix}: {field} 必须是布尔值")
+        for field in ("description", "language", "createdAt", "updatedAt", "pushedAt", "defaultBranch", "license"):
+            if not isinstance(project.get(field), str):
+                errors.append(f"{prefix}: {field} 必须是字符串")
+
+    return errors, warnings
+
+
 def main() -> int:
     total_errors = 0
     total_warnings = 0
@@ -170,6 +229,22 @@ def main() -> int:
             print(f"  WARNING {message}")
         total_errors += len(errors)
         total_warnings += len(warnings)
+
+    errors, warnings = validate_projects()
+    count = 0
+    project_path = DATA_DIR / "projects.json"
+    if project_path.is_file():
+        try:
+            count = len(json.loads(project_path.read_text(encoding="utf-8")))
+        except (json.JSONDecodeError, TypeError):
+            pass
+    print(f"projects: {count} items, {len(errors)} errors, {len(warnings)} warnings")
+    for message in errors:
+        print(f"  ERROR   {message}")
+    for message in warnings:
+        print(f"  WARNING {message}")
+    total_errors += len(errors)
+    total_warnings += len(warnings)
 
     print(f"Total: {total_errors} errors, {total_warnings} warnings")
     return 1 if total_errors else 0

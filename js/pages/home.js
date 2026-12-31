@@ -39,6 +39,7 @@ export function renderHome() {
       <div class="hub-grid" aria-label="内容入口">
         ${activeTile('#/games', 'gamepad', '游戏', store.count('games'))}
         ${activeTile('#/movies', 'film', '电影', store.count('movies'))}
+        ${activeTile('#/projects', 'folder', '项目', store.projects.length)}
         ${PLANNED_SECTIONS.map(plannedTile).join('')}
       </div>
     </section>

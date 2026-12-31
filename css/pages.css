@@ -277,6 +277,17 @@
   border-color: var(--accent);
 }
 
+/* ===== Projects ===== */
+.project-grid {
+  grid-template-columns: repeat(auto-fill, minmax(max(var(--grid-min), 136px), 1fr));
+}
+
+@media (max-width: 760px) {
+  .project-grid {
+    grid-template-columns: repeat(var(--grid-mobile-cols), minmax(0, 1fr));
+  }
+}
+
 /* ===== About ===== */
 .about-page {
   display: flex;

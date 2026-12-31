@@ -1,4 +1,4 @@
-import { CATEGORIES, CATEGORY_MAP } from './config.js';
+import { CATEGORIES, CATEGORY_MAP, PROJECTS } from './config.js';
 import { normalizeText } from './utils.js';
 
 function normalizeItem(raw, category) {
@@ -15,27 +15,66 @@ function normalizeItem(raw, category) {
   };
 }
 
+function safeHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+  } catch (error) {
+    return '';
+  }
+}
+
+function normalizeProject(raw) {
+  return {
+    id: Number(raw.id),
+    name: String(raw.name ?? ''),
+    fullName: String(raw.fullName ?? ''),
+    description: typeof raw.description === 'string' ? raw.description : '',
+    url: safeHttpUrl(raw.url),
+    homepage: safeHttpUrl(raw.homepage),
+    language: typeof raw.language === 'string' ? raw.language : '',
+    topics: Array.isArray(raw.topics) ? raw.topics.map(String) : [],
+    stars: Math.max(0, Number(raw.stars) || 0),
+    forks: Math.max(0, Number(raw.forks) || 0),
+    fork: raw.fork === true,
+    archived: raw.archived === true,
+    createdAt: String(raw.createdAt ?? ''),
+    updatedAt: String(raw.updatedAt ?? ''),
+    pushedAt: String(raw.pushedAt ?? ''),
+    license: typeof raw.license === 'string' ? raw.license : ''
+  };
+}
+
+async function fetchArray(file) {
+  const response = await fetch(file, { cache: 'no-cache' });
+  if (!response.ok) {
+    throw new Error(`加载 ${file} 失败（${response.status}）`);
+  }
+  const data = await response.json();
+  if (!Array.isArray(data)) {
+    throw new Error(`${file} 的内容不是数组`);
+  }
+  return data;
+}
+
 class Store {
   constructor() {
     this.loaded = false;
     this.byCategory = new Map();
     this.byKey = new Map();
     this.items = [];
+    this.projects = [];
   }
 
   async load() {
     const categories = CATEGORIES.filter(category => category.visible);
-    const loaded = await Promise.all(categories.map(async category => {
-      const response = await fetch(category.file, { cache: 'no-cache' });
-      if (!response.ok) {
-        throw new Error(`加载 ${category.file} 失败（${response.status}）`);
-      }
-      const data = await response.json();
-      if (!Array.isArray(data)) {
-        throw new Error(`${category.file} 的内容不是数组`);
-      }
-      return [category, data.map(item => normalizeItem(item, category))];
-    }));
+    const [loaded, projects] = await Promise.all([
+      Promise.all(categories.map(async category => [
+        category,
+        (await fetchArray(category.file)).map(item => normalizeItem(item, category))
+      ])),
+      fetchArray(PROJECTS.file)
+    ]);
 
     this.items = [];
     this.byCategory.clear();
@@ -47,6 +86,9 @@ class Store {
         this.byKey.set(`${category.slug}/${item.id}`, item);
       }
     }
+    this.projects = projects
+      .map(normalizeProject)
+      .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
     this.loaded = true;
   }
 
@@ -60,6 +102,10 @@ class Store {
 
   count(category) {
     return this.getCategoryItems(category).length;
+  }
+
+  getProject(id) {
+    return this.projects.find(project => project.id === id);
   }
 
   search(query) {

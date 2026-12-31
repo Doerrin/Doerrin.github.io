@@ -3,9 +3,11 @@ import { store } from './data.js';
 import { parseRoute, navigate, startRouter } from './router.js';
 import { icon } from './icons.js';
 import { DetailDialog } from './components/detail.js';
+import { ProjectDialog } from './components/project-detail.js';
 import { initSettings } from './components/settings.js';
 import { mountCollectionPage, mountSearchPage } from './pages/collection.js';
 import { renderHome } from './pages/home.js';
+import { renderProjects } from './pages/projects.js';
 import { renderAbout } from './pages/about.js';
 
 const pageRoot = document.getElementById('content');
@@ -14,10 +16,13 @@ const searchClear = document.getElementById('searchClear');
 const settingsButton = document.getElementById('settingsButton');
 const settingsDialog = document.getElementById('settingsDialog');
 const detailDialogElement = document.getElementById('detailDialog');
+const projectDialogElement = document.getElementById('projectDialog');
 const railLinks = [...document.querySelectorAll('.rail-link[data-section]')];
 
 let detailDialog = null;
+let projectDialog = null;
 let currentDetailItem = null;
+let currentProject = null;
 let lastListHash = null;
 let renderedListHash = null;
 let lastRenderedHash = null;
@@ -91,7 +96,7 @@ function applySearch(query) {
     if (location.hash !== target) {
       navigate(target, { replace: true, state: history.state });
     }
-  } else if (route.kind !== 'detail') {
+  } else if (route.kind !== 'detail' && route.kind !== 'project') {
     navigate(target, {
       state: { search: true, returnHash: lastListHash || '#/' }
     });
@@ -145,6 +150,15 @@ function requestCloseDetail() {
   }
 }
 
+function requestCloseProject() {
+  if (!projectDialog?.isOpen()) return;
+  if (history.state?.fromApp) {
+    history.back();
+  } else {
+    navigate(lastListHash || '#/projects', { replace: true });
+  }
+}
+
 function renderCurrentList(route, hash) {
   lastListHash = hash;
   renderedListHash = hash;
@@ -171,6 +185,13 @@ function renderCurrentList(route, hash) {
     mountSearchPage(pageRoot, route.query);
     setActiveSection(null);
     setDocumentTitle('搜索');
+    return;
+  }
+
+  if (route.kind === 'projects') {
+    pageRoot.innerHTML = renderProjects();
+    setActiveSection('projects');
+    setDocumentTitle('项目');
     return;
   }
 
@@ -201,14 +222,17 @@ function handleRoute() {
   lastRenderedHash = hash;
   const route = parseRoute(hash);
 
-  if (route.kind === 'detail') {
-    const item = store.getItem(route.category, route.id);
+  if (route.kind === 'detail' || route.kind === 'project') {
+    const isProject = route.kind === 'project';
+    const item = isProject ? store.getProject(route.id) : store.getItem(route.category, route.id);
     if (!item) {
       pendingCoverSource = null;
       detailDialog.close();
+      projectDialog.close();
       currentDetailItem = null;
+      currentProject = null;
       renderedListHash = null;
-      lastListHash = `#/${route.category}`;
+      lastListHash = isProject ? '#/projects' : `#/${route.category}`;
       setActiveSection(null);
       pageRoot.innerHTML = emptyMarkup('search', '—');
       setDocumentTitle(null);
@@ -216,24 +240,43 @@ function handleRoute() {
     }
 
     if (renderedListHash === null) {
-      lastListHash = `#/${route.category}`;
-      const mounted = mountCollectionPage(pageRoot, route.category);
-      renderedListHash = mounted ? lastListHash : null;
+      if (isProject) {
+        lastListHash = '#/projects';
+        pageRoot.innerHTML = renderProjects();
+        renderedListHash = lastListHash;
+      } else {
+        lastListHash = `#/${route.category}`;
+        const mounted = mountCollectionPage(pageRoot, route.category);
+        renderedListHash = mounted ? lastListHash : null;
+      }
     }
 
     cancelSearchTimer();
     clearSearchInput();
-    currentDetailItem = item;
-    setActiveSection(route.category);
-    setDocumentTitle(item.title);
-    detailDialog.open(item, { sourceElement: pendingCoverSource });
+    if (isProject) {
+      detailDialog.close();
+      currentDetailItem = null;
+      currentProject = item;
+      setActiveSection('projects');
+      setDocumentTitle(item.name);
+      projectDialog.open(item, { sourceElement: pendingCoverSource });
+    } else {
+      projectDialog.close();
+      currentProject = null;
+      currentDetailItem = item;
+      setActiveSection(route.category);
+      setDocumentTitle(item.title);
+      detailDialog.open(item, { sourceElement: pendingCoverSource });
+    }
     pendingCoverSource = null;
     return;
   }
 
   pendingCoverSource = null;
   detailDialog.close();
+  projectDialog.close();
   currentDetailItem = null;
+  currentProject = null;
   if (route.kind === 'search') {
     syncSearchInput(route.query);
   } else {
@@ -244,7 +287,7 @@ function handleRoute() {
 
 function setupDetailLinks() {
   pageRoot.addEventListener('click', event => {
-    const link = event.target.closest('a[data-detail-link]');
+    const link = event.target.closest('a[data-detail-link], a[data-project-link]');
     if (!link || event.defaultPrevented || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -258,6 +301,7 @@ function setupDetailLinks() {
 async function init() {
   initSettings(settingsButton, settingsDialog);
   detailDialog = new DetailDialog(detailDialogElement, { onRequestClose: requestCloseDetail });
+  projectDialog = new ProjectDialog(projectDialogElement, { onRequestClose: requestCloseProject });
   setupDetailLinks();
   pageRoot.innerHTML = loadingMarkup();
   searchInput.disabled = true;

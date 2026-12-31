@@ -129,6 +129,78 @@
   opacity: 0.28;
 }
 
+/* ===== Project cover ===== */
+.project-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 80% at 78% 16%, color-mix(in srgb, var(--project-color) 48%, transparent), transparent 58%),
+    linear-gradient(155deg, color-mix(in srgb, var(--project-color) 22%, var(--poster-bg)), var(--poster-bg) 72%);
+}
+
+.project-art-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 14px 14px;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 4%, #000 26%, #000 74%, transparent 96%);
+  mask-image: linear-gradient(to bottom, transparent 4%, #000 26%, #000 74%, transparent 96%);
+}
+
+.project-art-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--project-color) 58%, var(--text));
+}
+
+.project-art-mark .icon {
+  width: 42%;
+  height: auto;
+  aspect-ratio: 1;
+  stroke-width: 1.6;
+  opacity: 0.82;
+}
+
+.project-art-language {
+  position: absolute;
+  bottom: 7%;
+  left: 8%;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 84%;
+  padding: 2px 7px;
+  overflow: hidden;
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-1);
+  font-size: var(--card-meta-size);
+  font-weight: 650;
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.language-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--language-color, var(--project-color, var(--accent)));
+  border-radius: 50%;
+}
+
 .poster-trophy {
   position: absolute;
   top: 6px;
@@ -295,6 +367,7 @@
 }
 
 .detail-dialog.is-cover-opening .detail-poster .detail-cover-img,
+.detail-dialog.is-cover-opening .detail-poster .project-art,
 .detail-dialog.is-cover-opening .detail-poster-placeholder {
   opacity: 0;
 }
@@ -360,6 +433,11 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.45);
+}
+
+.detail-poster .project-art {
   border-radius: 10px;
   box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.45);
 }
@@ -501,6 +579,88 @@
 }
 
 .review-text.is-empty {
+  color: var(--text-faint);
+}
+
+/* ===== Project detail ===== */
+.project-description {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.project-description.is-empty {
+  color: var(--text-faint);
+}
+
+.project-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.project-fact .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.project-fact .language-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.project-link:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.project-link .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.project-link .icon:last-child {
+  width: 12px;
+  height: 12px;
   color: var(--text-faint);
 }
 
@@ -763,6 +923,12 @@
     width: auto;
     max-width: 100%;
     max-height: 42dvh;
+  }
+
+  .detail-poster .project-art {
+    width: auto;
+    max-width: 100%;
+    height: 42dvh;
   }
 
   .detail-content {

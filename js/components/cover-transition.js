@@ -19,11 +19,15 @@ export function captureCoverSource(sourceElement) {
 
   const poster = sourceElement.querySelector('.poster-wrap');
   const image = poster?.querySelector('.poster-img');
-  if (!poster || !image || !image.complete || image.naturalWidth === 0) return null;
-
-  // Non-portrait fallback covers are shown through the normal fade-in instead.
-  const naturalAspect = image.naturalWidth / image.naturalHeight;
-  if (Math.abs(naturalAspect - 2 / 3) > 0.04) return null;
+  if (!poster) return null;
+  if (image) {
+    if (!image.complete || image.naturalWidth === 0) return null;
+    // Non-portrait fallback covers are shown through the normal fade-in instead.
+    const naturalAspect = image.naturalWidth / image.naturalHeight;
+    if (Math.abs(naturalAspect - 2 / 3) > 0.04) return null;
+  } else if (!poster.querySelector('.project-art')) {
+    return null;
+  }
 
   const rect = poster.getBoundingClientRect();
   if (rect.width < 2 || rect.height < 2) return null;
@@ -37,11 +41,11 @@ export function cancelCoverMorph() {
   transition.stop();
 }
 
-export function startCoverMorph({ dialog, source }) {
+export function startCoverMorph({ dialog, source, targetSelector = '.detail-cover-img' }) {
   cancelCoverMorph();
   if (!motionAllowed() || !source || !source.poster?.isConnected) return false;
 
-  const target = dialog.querySelector('.detail-cover-img');
+  const target = dialog.querySelector(targetSelector);
   if (!target) return false;
 
   const targetRect = target.getBoundingClientRect();

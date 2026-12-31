@@ -47,14 +47,14 @@ python tools/validate_data.py
 
 - `css/tokens.css`：颜色、圆角、阴影、间距、密度和明暗主题的变量；
 - `css/base.css`、`layout.css`、`components.css`、`pages.css`：基础样式、页面骨架、组件和页面；
-- `js/config.js`：分类配置，当前开放 `games` 与 `movies`，`tv` 数据保留但暂不显示；
-- `js/data.js`：加载可见分类并建立按分类、ID 查找的索引；
+- `js/config.js`：作品分类与项目配置，当前开放 `games` 与 `movies`，`tv` 数据保留但暂不显示；
+- `js/data.js`：加载可见分类与项目快照，建立按分类、ID 查找的索引；
 - `js/router.js`：hash 路由与浏览器前进后退；
-- `js/pages/`：首页、分类、搜索、关于页面；
-- `js/components/`：统一作品卡片、详情弹层、封面过渡动画和设置面板；
+- `js/pages/`：首页、分类、搜索、项目、关于页面；
+- `js/components/`：统一作品卡片、项目卡片、详情/项目弹层、封面过渡动画和设置面板；
 - `index.html` 内的 SVG 图标库：界面操作图标统一使用这里的线条图标。
 
-新增作品分类时，先在配置表注册分类、数据文件和图标，再增加对应页面模块；旅游足迹地图、项目展示这类结构不同的内容使用独立页面模块，不强行套用作品卡片的数据结构。
+新增作品分类时，先在配置表注册分类、数据文件和图标，再增加对应页面模块；项目展示、未来的旅游足迹地图这类结构不同的内容使用独立页面模块，不强行套用作品卡片的数据结构。
 
 ## 内容数据
 
@@ -73,6 +73,20 @@ python tools/validate_data.py
 | `steamAppId` | Steam App ID，仅 `games` 使用；用于加载 Steam 竖版库封面 |
 
 游戏封面按 `steamAppId` 请求 Steam 的 `library_600x900.jpg`，失败时回退到本地 `cover`，再失败显示统一占位图。封面始终完整显示，不裁切；本地封面比例不是 2:3 时会留白并产生校验警告。第三方图片不要标成自己的原创或开源素材。
+
+## 项目数据
+
+`data/projects.json` 是 `Doerrin` 的 GitHub 公开仓库快照，卡片和详情直接读取这份数据，不依赖运行时调用 GitHub API。字段包括：
+
+`id`、`name`、`fullName`、`description`、`url`、`homepage`、`language`、`topics`、`stars`、`forks`、`fork`、`archived`、`createdAt`、`updatedAt`、`pushedAt`、`defaultBranch`、`license`。
+
+需要更新仓库列表时运行：
+
+```powershell
+python tools/sync_projects.py
+```
+
+脚本只读取公开仓库（`GET /users/Doerrin/repos?type=owner`），按最近推送时间倒序写入。若触发匿名 API 频率限制，可临时使用环境变量 `GITHUB_TOKEN`，不要把 token 写进仓库。同步后运行 `python tools/validate_data.py` 检查数据。
 
 ## 提交信息
 
