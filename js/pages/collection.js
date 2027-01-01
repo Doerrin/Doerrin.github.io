@@ -165,7 +165,7 @@ export function mountSearchPage(root, query) {
         </div>
       </header>
       <div class="poster-grid">
-        ${items.map((item, index) => renderMediaCard(item, index)).join('')}
+        ${items.map((item, index) => renderMediaCard(item, index, { showKind: true })).join('')}
       </div>
       <div class="empty-state" ${items.length ? 'hidden' : ''}>
         <span class="empty-icon" aria-hidden="true">${icon('search')}</span>

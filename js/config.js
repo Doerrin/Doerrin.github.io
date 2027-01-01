@@ -21,10 +21,10 @@ export const CATEGORIES = Object.freeze([
   },
   {
     slug: 'tv',
-    title: '电视剧',
+    title: '剧集',
     icon: 'tv',
     file: 'data/tv.json',
-    visible: false,
+    visible: true,
     supportsAchievement: false
   }
 ]);

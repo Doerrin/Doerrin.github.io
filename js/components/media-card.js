@@ -49,11 +49,14 @@ export function detailHref(item) {
   return `#/detail/${item.category}/${item.id}`;
 }
 
-export function renderMediaCard(item, index = 0) {
+export function renderMediaCard(item, index = 0, { showKind = false } = {}) {
   const category = getCategoryLabel(item.category);
   const loading = index < 8 ? 'eager' : 'lazy';
   const priority = index < 4;
   const poster = posterMarkup(item, loading, priority);
+  const kind = showKind
+    ? `<span class="media-kind-badge">${escapeHtml(category.title)}</span>`
+    : '';
   const trophy = item.achievement === true
     ? `<span class="poster-trophy" role="img" aria-label="全成就" title="全成就">${icon('trophy')}</span>`
     : '';
@@ -62,6 +65,7 @@ export function renderMediaCard(item, index = 0) {
     <a class="media-card" href="${detailHref(item)}" data-detail-link data-category="${escapeHtml(item.category)}" data-id="${item.id}">
       <div class="poster-wrap">
         ${poster.markup}
+        ${kind}
         ${trophy}
       </div>
       <div class="media-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>

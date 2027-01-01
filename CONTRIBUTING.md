@@ -47,7 +47,7 @@ python tools/validate_data.py
 
 - `css/tokens.css`：颜色、圆角、阴影、间距、密度和明暗主题的变量；
 - `css/base.css`、`layout.css`、`components.css`、`pages.css`：基础样式、页面骨架、组件和页面；
-- `js/config.js`：作品分类与项目配置，当前开放 `games` 与 `movies`，`tv` 数据保留但暂不显示；
+- `js/config.js`：作品分类与项目配置，当前开放 `games`、`movies` 与 `tv`；
 - `js/data.js`：加载可见分类与项目快照，建立按分类、ID 查找的索引；
 - `js/router.js`：hash 路由与浏览器前进后退；
 - `js/pages/`：首页、分类、搜索、项目、关于页面；
@@ -66,7 +66,7 @@ python tools/validate_data.py
 | `title` | 作品名 |
 | `category` | `games` / `movies` / `tv`，与文件名一致 |
 | `score` | 0–10 的数字评分 |
-| `tags` | 字符串数组；可包含类型和系列标签（如 `侏罗纪`、`星球大战`、`超级英雄`、`漫威`），用于筛选 |
+| `tags` | 字符串数组；可包含类型、系列和内容形式标签（如 `侏罗纪`、`超级英雄`、`真人剧`、`动画`），用于筛选 |
 | `review` | 短评，可为空字符串 |
 | `achievement` | 布尔值，仅 `games` 使用；`true` 时卡片右上角显示奖杯 |
 | `cover` | 本地相对路径或 HTTPS 远程地址，推荐 2:3 竖版；没有时为空字符串 |
@@ -74,6 +74,8 @@ python tools/validate_data.py
 | `tmdbId` | TMDB 电影/剧集 ID，电影或剧集可选；用于标记来源与同步封面 |
 
 游戏封面按 `steamAppId` 请求 Steam 的 `library_600x900.jpg`，失败时回退到本地 `cover`，再失败显示统一占位图。封面始终完整显示，不裁切；本地封面比例不是 2:3 时会留白并产生校验警告。第三方图片不要标成自己的原创或开源素材。
+
+剧集使用独立的 `data/tv.json` 和 `#/tv` 页面，与电影分开浏览；卡片和详情沿用同一套组件。剧集标签用 `真人剧` 或 `动画` 区分内容形式，其余标签记录类型、主题或系列。
 
 电影和剧集海报可以使用 TMDB 图片 CDN 的 HTTPS 地址，不必把图片存进仓库。为作品填写 `tmdbId` 后，可运行脚本刷新封面；默认只预览，确认后再写入：
 
