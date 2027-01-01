@@ -18,8 +18,8 @@ export function renderProjects() {
     </section>
   `;
   const groups = [];
-  if (activities.length) groups.push(group('projectActivitiesTitle', '参与活动', 'ticket', activities));
   if (repositories.length) groups.push(group('projectRepositoriesTitle', 'GitHub 仓库', 'code', repositories));
+  if (activities.length) groups.push(group('projectActivitiesTitle', '参与活动', 'ticket', activities));
   const content = groups.length
     ? groups.join('')
     : `<div class="empty-state"><span class="empty-icon" aria-hidden="true">${icon(PROJECTS.icon)}</span><p class="empty-text">—</p></div>`;

@@ -108,7 +108,7 @@ class Store {
       .map(normalizeProject)
       .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
     this.activities = activities.map(normalizeActivity);
-    this.projects = [...this.activities, ...this.repositories];
+    this.projects = [...this.repositories, ...this.activities];
     this.loaded = true;
   }
 
