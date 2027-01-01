@@ -3,7 +3,48 @@ import { escapeHtml } from '../utils.js';
 import { formatDate, getLanguageColor, renderProjectArt } from './project-card.js';
 import { cancelCoverMorph, captureCoverSource, motionAllowed, startCoverMorph } from './cover-transition.js';
 
-export function renderProjectDetail(project) {
+function renderActivityDetail(project) {
+  const description = project.description
+    ? `<p class="project-description">${escapeHtml(project.description)}</p>`
+    : '<p class="project-description is-empty"><span aria-label="暂无简介">—</span></p>';
+  const eventType = project.eventType
+    ? `<span class="project-fact">${icon('ticket')}<span>${escapeHtml(project.eventType)}</span></span>`
+    : '';
+  const role = project.role
+    ? `<span class="project-fact">${icon('info')}<span>${escapeHtml(project.role)}</span></span>`
+    : '';
+  const topics = project.topics.length
+    ? `<div class="detail-tags">${project.topics.map(topic => `<span class="detail-tag">#${escapeHtml(topic)}</span>`).join('')}</div>`
+    : '';
+  const link = project.url
+    ? `<a class="project-link" href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer">${icon('globe')}<span>活动页面</span>${icon('external')}</a>`
+    : '';
+
+  return `
+    <article class="detail-card project-detail-card project-detail-card--event">
+      <button class="icon-button detail-close" type="button" data-project-close aria-label="关闭活动详情" title="关闭">${icon('close')}</button>
+      <div class="detail-poster project-detail-poster">
+        ${renderProjectArt(project, { detail: true })}
+      </div>
+      <div class="detail-content project-detail-content">
+        <div class="detail-heading">
+          <h2 class="detail-title" id="projectTitle">${escapeHtml(project.name)}</h2>
+        </div>
+        ${description}
+        <div class="project-facts">
+          ${eventType}
+          ${role}
+        </div>
+        ${topics}
+        <div class="project-links">
+          ${link}
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderRepositoryDetail(project) {
   const description = project.description
     ? `<p class="project-description">${escapeHtml(project.description)}</p>`
     : '<p class="project-description is-empty"><span aria-label="暂无简介">—</span></p>';
@@ -46,6 +87,12 @@ export function renderProjectDetail(project) {
       </div>
     </article>
   `;
+}
+
+export function renderProjectDetail(project) {
+  return project.kind === 'event'
+    ? renderActivityDetail(project)
+    : renderRepositoryDetail(project);
 }
 
 export class ProjectDialog {

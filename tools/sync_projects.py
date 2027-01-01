@@ -1,4 +1,8 @@
-"""Snapshot the owner's public GitHub repositories into data/projects.json."""
+"""Snapshot the owner's public GitHub repositories into data/projects.json.
+
+Non-GitHub participation records live in data/activities.json and are not
+modified by this script.
+"""
 
 from __future__ import annotations
 

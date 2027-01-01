@@ -282,6 +282,48 @@
   grid-template-columns: repeat(auto-fill, minmax(max(var(--grid-min), 136px), 1fr));
 }
 
+.project-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.project-group + .project-group {
+  margin-top: 18px;
+}
+
+.project-group-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+.project-group-icon {
+  display: inline-flex;
+  color: var(--text-faint);
+}
+
+.project-group-icon .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.project-group-title {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.project-group-count {
+  margin-left: 2px;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 760px) {
   .project-grid {
     grid-template-columns: repeat(var(--grid-mobile-cols), minmax(0, 1fr));

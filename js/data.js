@@ -28,6 +28,7 @@ function safeHttpUrl(value) {
 function normalizeProject(raw) {
   return {
     id: Number(raw.id),
+    kind: 'repo',
     name: String(raw.name ?? ''),
     fullName: String(raw.fullName ?? ''),
     description: typeof raw.description === 'string' ? raw.description : '',
@@ -43,6 +44,19 @@ function normalizeProject(raw) {
     updatedAt: String(raw.updatedAt ?? ''),
     pushedAt: String(raw.pushedAt ?? ''),
     license: typeof raw.license === 'string' ? raw.license : ''
+  };
+}
+
+function normalizeActivity(raw) {
+  return {
+    id: Number(raw.id),
+    kind: 'event',
+    name: String(raw.name ?? ''),
+    description: typeof raw.description === 'string' ? raw.description : '',
+    url: safeHttpUrl(raw.url),
+    eventType: typeof raw.eventType === 'string' ? raw.eventType : '',
+    role: typeof raw.role === 'string' ? raw.role : '',
+    topics: Array.isArray(raw.topics) ? raw.topics.map(String) : []
   };
 }
 
@@ -65,16 +79,19 @@ class Store {
     this.byKey = new Map();
     this.items = [];
     this.projects = [];
+    this.repositories = [];
+    this.activities = [];
   }
 
   async load() {
     const categories = CATEGORIES.filter(category => category.visible);
-    const [loaded, projects] = await Promise.all([
+    const [loaded, projects, activities] = await Promise.all([
       Promise.all(categories.map(async category => [
         category,
         (await fetchArray(category.file)).map(item => normalizeItem(item, category))
       ])),
-      fetchArray(PROJECTS.file)
+      fetchArray(PROJECTS.file),
+      fetchArray(PROJECTS.activitiesFile)
     ]);
 
     this.items = [];
@@ -87,9 +104,11 @@ class Store {
         this.byKey.set(`${category.slug}/${item.id}`, item);
       }
     }
-    this.projects = projects
+    this.repositories = projects
       .map(normalizeProject)
       .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
+    this.activities = activities.map(normalizeActivity);
+    this.projects = [...this.activities, ...this.repositories];
     this.loaded = true;
   }
 

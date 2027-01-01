@@ -26,7 +26,21 @@ export function projectHref(project) {
   return `#/project/${project.id}`;
 }
 
+function renderActivityArt(project, { detail = false } = {}) {
+  const eventType = project.eventType
+    ? `<span class="project-art-language"><span class="language-dot" aria-hidden="true"></span>${escapeHtml(project.eventType)}</span>`
+    : '';
+  return `
+    <div class="project-art project-art--event${detail ? ' project-art--detail' : ''}">
+      <span class="project-art-grid" aria-hidden="true"></span>
+      <span class="project-art-mark" aria-hidden="true">${icon('ticket')}</span>
+      ${eventType}
+    </div>
+  `;
+}
+
 export function renderProjectArt(project, { detail = false } = {}) {
+  if (project.kind === 'event') return renderActivityArt(project, { detail });
   const color = getLanguageColor(project.language);
   const language = project.language
     ? `<span class="project-art-language"><span class="language-dot" aria-hidden="true"></span>${escapeHtml(project.language)}</span>`
@@ -41,15 +55,20 @@ export function renderProjectArt(project, { detail = false } = {}) {
 }
 
 export function renderProjectCard(project) {
+  const isEvent = project.kind === 'event';
+  const meta = isEvent
+    ? `<span class="media-type" title="参与活动">${icon('ticket')}</span>
+        <span class="event-role">${escapeHtml(project.role || '参与')}</span>`
+    : `<span class="media-type" title="GitHub 仓库">${icon('code')}</span>
+        <span class="media-score"><span class="sr-only">Stars</span>${icon('star', 'icon--fill')}<span>${project.stars}</span></span>`;
   return `
-    <a class="media-card project-card" href="${projectHref(project)}" data-project-link data-project-id="${project.id}">
+    <a class="media-card project-card${isEvent ? ' project-card--event' : ''}" href="${projectHref(project)}" data-project-link data-project-id="${project.id}">
       <div class="poster-wrap">
         ${renderProjectArt(project)}
       </div>
       <div class="media-title" title="${escapeHtml(project.name)}">${escapeHtml(project.name)}</div>
       <div class="media-meta">
-        <span class="media-type" title="GitHub 仓库">${icon('code')}</span>
-        <span class="media-score"><span class="sr-only">Stars</span>${icon('star', 'icon--fill')}<span>${project.stars}</span></span>
+        ${meta}
       </div>
     </a>
   `;

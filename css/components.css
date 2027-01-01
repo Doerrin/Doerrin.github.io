@@ -170,6 +170,40 @@
   opacity: 0.82;
 }
 
+.project-art--event {
+  background:
+    radial-gradient(circle at 76% 22%, rgba(250, 213, 139, 0.95) 0 6%, rgba(250, 213, 139, 0.22) 7%, transparent 22%),
+    radial-gradient(120% 90% at 15% 96%, rgba(28, 108, 117, 0.72), transparent 58%),
+    linear-gradient(160deg, #1b2a3b, #2d1e17 78%);
+}
+
+.project-art--event::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(255, 243, 213, 0.88) 0 1px, transparent 1.3px);
+  background-size: 22px 24px;
+  opacity: 0.25;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 82%);
+  mask-image: linear-gradient(to bottom, #000, transparent 82%);
+}
+
+.project-art--event .project-art-grid {
+  opacity: 0.2;
+}
+
+.project-art--event .project-art-mark {
+  color: #f4cf94;
+}
+
+.project-art--event .project-art-mark .icon {
+  opacity: 0.95;
+}
+
+.project-art--event .language-dot {
+  background: #f4cf94;
+}
+
 .project-art-language {
   position: absolute;
   bottom: 7%;
@@ -288,6 +322,11 @@
   width: 12px;
   height: 12px;
   color: var(--star);
+}
+
+.event-role {
+  color: var(--text-muted);
+  font-weight: 650;
 }
 
 .loading-state {

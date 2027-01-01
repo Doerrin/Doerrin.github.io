@@ -229,6 +229,72 @@ def validate_projects() -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
+def validate_activities() -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    path = DATA_DIR / "activities.json"
+    if not path.is_file():
+        return ["activities: 找不到 activities.json"], warnings
+    try:
+        activities = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"activities: JSON 解析失败：{exc}"], warnings
+    if not isinstance(activities, list):
+        return ["activities: 顶层必须是数组"], warnings
+
+    repository_ids: set[int] = set()
+    repository_path = DATA_DIR / "projects.json"
+    if repository_path.is_file():
+        try:
+            repositories = json.loads(repository_path.read_text(encoding="utf-8"))
+            if isinstance(repositories, list):
+                repository_ids = {
+                    item["id"]
+                    for item in repositories
+                    if isinstance(item, dict) and isinstance(item.get("id"), int)
+                }
+        except json.JSONDecodeError:
+            pass
+
+    expected_keys = {
+        "id", "kind", "name", "description", "url",
+        "eventType", "role", "topics"
+    }
+    seen: set[int] = set()
+    for index, activity in enumerate(activities):
+        prefix = f"activities[{index}]"
+        if not isinstance(activity, dict):
+            errors.append(f"{prefix}: 条目必须是对象")
+            continue
+        unknown = set(activity) - expected_keys
+        if unknown:
+            warnings.append(f"{prefix}: 含有未定义字段 {sorted(unknown)}")
+        activity_id = activity.get("id")
+        if not isinstance(activity_id, int) or isinstance(activity_id, bool) or activity_id <= 0:
+            errors.append(f"{prefix}: id 必须是正整数")
+        elif activity_id in seen:
+            errors.append(f"{prefix}: id {activity_id} 重复")
+        elif activity_id in repository_ids:
+            errors.append(f"{prefix}: id {activity_id} 与 GitHub 仓库重复")
+        else:
+            seen.add(activity_id)
+            prefix = f"activities/{activity_id}"
+        if activity.get("kind") != "event":
+            errors.append(f"{prefix}: kind 应为 'event'")
+        for field in ("name", "eventType", "role"):
+            if not isinstance(activity.get(field), str) or not activity[field].strip():
+                errors.append(f"{prefix}: {field} 必须是非空字符串")
+        if not isinstance(activity.get("description"), str):
+            errors.append(f"{prefix}: description 必须是字符串")
+        url = activity.get("url")
+        if not isinstance(url, str) or not url.startswith("https://"):
+            errors.append(f"{prefix}: url 必须是 https 地址")
+        if not isinstance(activity.get("topics"), list) or not all(isinstance(t, str) for t in activity["topics"]):
+            errors.append(f"{prefix}: topics 必须是字符串数组")
+
+    return errors, warnings
+
+
 def main() -> int:
     total_errors = 0
     total_warnings = 0
@@ -258,6 +324,22 @@ def main() -> int:
         except (json.JSONDecodeError, TypeError):
             pass
     print(f"projects: {count} items, {len(errors)} errors, {len(warnings)} warnings")
+    for message in errors:
+        print(f"  ERROR   {message}")
+    for message in warnings:
+        print(f"  WARNING {message}")
+    total_errors += len(errors)
+    total_warnings += len(warnings)
+
+    errors, warnings = validate_activities()
+    count = 0
+    activity_path = DATA_DIR / "activities.json"
+    if activity_path.is_file():
+        try:
+            count = len(json.loads(activity_path.read_text(encoding="utf-8")))
+        except (json.JSONDecodeError, TypeError):
+            pass
+    print(f"activities: {count} items, {len(errors)} errors, {len(warnings)} warnings")
     for message in errors:
         print(f"  ERROR   {message}")
     for message in warnings:

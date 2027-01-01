@@ -39,7 +39,7 @@ python -m http.server 8000
 python tools/validate_data.py
 ```
 
-它会检查字段、ID、评分、标签、全成就类型以及封面引用；本地封面会检查文件是否存在与比例。出现 `errors` 时先修复再提交。
+它会检查作品、项目和活动的字段、ID、评分、标签、全成就类型与引用；本地封面会检查文件是否存在与比例，活动 ID 也会与仓库 ID 比对。出现 `errors` 时先修复再提交。
 
 提交前用 `git status` 和 `git diff` 核对改动，确保没有把 `.venv/`、缓存或无关修改带进去。
 
@@ -100,7 +100,22 @@ python tools/sync_tmdb.py --key-file <仓库外的密钥文件> --apply
 python tools/sync_projects.py
 ```
 
-脚本只读取公开仓库（`GET /users/Doerrin/repos?type=owner`），按最近推送时间倒序写入。若触发匿名 API 频率限制，可临时使用环境变量 `GITHUB_TOKEN`，不要把 token 写进仓库。同步后运行 `python tools/validate_data.py` 检查数据。
+脚本只读取公开仓库（`GET /users/Doerrin/repos?type=owner`），按最近推送时间倒序写入，不会修改活动数据。若触发匿名 API 频率限制，可临时使用环境变量 `GITHUB_TOKEN`，不要把 token 写进仓库。同步后运行 `python tools/validate_data.py` 检查数据。
+
+### 参与活动
+
+非 GitHub 仓库的参与经历保存在 `data/activities.json`，在项目页单独显示为“参与活动”，与“GitHub 仓库”分组区分。活动卡片和详情不显示 Stars、Forks 等仓库指标，只保留活动类型、参与身份、主题标签和活动页面链接。
+
+| 字段 | 说明 |
+|------|------|
+| `id` | 正整数，需与 `projects.json` 中的仓库 ID 不重复 |
+| `kind` | 固定为 `event` |
+| `name` | 活动名称 |
+| `description` | 活动说明，可为空字符串 |
+| `url` | 活动页面地址，必须是 HTTPS |
+| `eventType` | 活动形式，如 `线上漫展` |
+| `role` | 参与身份，如 `参与` |
+| `topics` | 主题标签字符串数组 |
 
 ## 提交信息
 

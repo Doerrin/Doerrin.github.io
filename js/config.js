@@ -35,7 +35,8 @@ export const PROJECTS = Object.freeze({
   slug: 'projects',
   title: '项目',
   icon: 'folder',
-  file: 'data/projects.json'
+  file: 'data/projects.json',
+  activitiesFile: 'data/activities.json'
 });
 
 export const PLANNED_SECTIONS = Object.freeze([
