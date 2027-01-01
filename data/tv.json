@@ -3,39 +3,42 @@
     "id": 201,
     "title": "权力的游戏",
     "category": "tv",
-    "score": 9.0,
+    "score": 9,
     "tags": [
       "奇幻",
       "史诗",
       "剧情"
     ],
     "review": "前四季是无可争议的神作，角色塑造和剧情张力至今无人能及。",
-    "cover": ""
+    "cover": "https://images.tmdb.org/t/p/w780/38mXOIoDceMzlcbuNClVnVYvSiY.jpg",
+    "tmdbId": 1399
   },
   {
     "id": 202,
     "title": "去有风的地方",
     "category": "tv",
-    "score": 7.0,
+    "score": 7,
     "tags": [
       "都市",
       "爱情",
       "治愈"
     ],
     "review": "慢节奏的治愈系剧集，云南风光很美，适合放松时观看。",
-    "cover": ""
+    "cover": "https://images.tmdb.org/t/p/w780/qaYfoLzWtOLaVoNvOeNBZYIjo1V.jpg",
+    "tmdbId": 216424
   },
   {
     "id": 203,
     "title": "甜蜜暴击",
     "category": "tv",
-    "score": 3.0,
+    "score": 3,
     "tags": [
       "爱情",
       "校园",
       "偶像"
     ],
     "review": "剧情尴尬，演技浮夸，堪称烂片典范。",
-    "cover": ""
+    "cover": "https://images.tmdb.org/t/p/w780/bhB0LQM4MjU67L579GOzsZsgG73.jpg",
+    "tmdbId": 81105
   }
 ]

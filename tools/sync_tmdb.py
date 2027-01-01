@@ -1,4 +1,4 @@
-"""Refresh poster URLs for movies that have a TMDB id."""
+"""Refresh poster URLs for movies and TV entries that have a TMDB id."""
 
 from __future__ import annotations
 
@@ -13,7 +13,10 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MOVIES_FILE = ROOT / "data" / "movies.json"
+CATEGORIES = {
+    "movies": {"file": ROOT / "data" / "movies.json", "endpoint": "movie"},
+    "tv": {"file": ROOT / "data" / "tv.json", "endpoint": "tv"},
+}
 # TMDB's documentation uses image.tmdb.org. Some networks reset that hostname;
 # images.tmdb.org points at the same TMDB image CDN. Override this default with
 # TMDB_IMAGE_BASE if needed.
@@ -100,54 +103,71 @@ def choose_poster(details: dict, images: dict) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--key-file", help="File containing a TMDB v3 API key or v4 read access token")
-    parser.add_argument("--apply", action="store_true", help="Write changes to data/movies.json")
+    parser.add_argument(
+        "--category",
+        choices=["all", "movies", "tv"],
+        default="all",
+        help="Which data file to refresh (default: all)",
+    )
+    parser.add_argument("--apply", action="store_true", help="Write changes to the selected data files")
     parser.add_argument("--update-tags", action="store_true", help="Also replace tags with TMDB genres")
     args = parser.parse_args()
 
     credential = load_credential(args.key_file)
-    movies = json.loads(MOVIES_FILE.read_text(encoding="utf-8"))
-    changes = []
+    selected = list(CATEGORIES) if args.category == "all" else [args.category]
+    total_changes = 0
 
-    for movie in movies:
-        tmdb_id = movie.get("tmdbId")
-        if not isinstance(tmdb_id, int):
-            continue
-        details = api_get(f"/movie/{tmdb_id}", {"language": "zh-CN"}, credential)
-        images = api_get(
-            f"/movie/{tmdb_id}/images",
-            {"language": "zh-CN", "include_image_language": "zh,en,null"},
-            credential,
-        )
-        poster = choose_poster(details, images)
-        if not poster:
-            print(f"SKIP {movie['id']} {movie['title']}: no 2:3 poster")
-            continue
-        cover = f"{IMAGE_BASE}{poster}"
-        genres = [genre["name"] for genre in details.get("genres", []) if genre.get("name")]
-        changes.append((movie, cover, genres))
-        print(f"{movie['id']} {movie['title']}")
-        print(f"  TMDB: {details.get('title')} ({details.get('release_date', '')})")
-        print(f"  poster: {poster}")
-        if genres:
-            print(f"  genres: {', '.join(genres)}")
+    for slug in selected:
+        path = CATEGORIES[slug]["file"]
+        endpoint = CATEGORIES[slug]["endpoint"]
+        items = json.loads(path.read_text(encoding="utf-8"))
+        changes = []
 
-    if not changes:
-        print("No movies with tmdbId found.")
+        for item in items:
+            tmdb_id = item.get("tmdbId")
+            if not isinstance(tmdb_id, int):
+                continue
+            details = api_get(f"/{endpoint}/{tmdb_id}", {"language": "zh-CN"}, credential)
+            images = api_get(
+                f"/{endpoint}/{tmdb_id}/images",
+                {"language": "zh-CN", "include_image_language": "zh,en,null"},
+                credential,
+            )
+            poster = choose_poster(details, images)
+            if not poster:
+                print(f"SKIP {slug}/{item['id']} {item['title']}: no 2:3 poster")
+                continue
+            cover = f"{IMAGE_BASE}{poster}"
+            genres = [genre["name"] for genre in details.get("genres", []) if genre.get("name")]
+            changes.append((item, cover, genres))
+            display_title = details.get("title") or details.get("name") or ""
+            release_date = details.get("release_date") or details.get("first_air_date") or ""
+            print(f"{slug}/{item['id']} {item['title']}")
+            print(f"  TMDB: {display_title} ({release_date})")
+            print(f"  poster: {poster}")
+            if genres:
+                print(f"  genres: {', '.join(genres)}")
+
+        if args.apply and changes:
+            for item, cover, genres in changes:
+                item["cover"] = cover
+                if args.update_tags and genres:
+                    item["tags"] = genres
+            path.write_text(
+                json.dumps(items, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            print(f"Updated {len(changes)} covers in {path.relative_to(ROOT)}")
+        total_changes += len(changes)
+
+    if total_changes == 0:
+        print("No entries with tmdbId found.")
         return 0
     if not args.apply:
-        print(f"Preview only: {len(changes)} covers would be updated. Re-run with --apply.")
+        print(f"Preview only: {total_changes} covers would be updated. Re-run with --apply.")
         return 0
-
-    for movie, cover, genres in changes:
-        movie["cover"] = cover
-        if args.update_tags and genres:
-            movie["tags"] = genres
-    MOVIES_FILE.write_text(
-        json.dumps(movies, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
-    print(f"Updated {len(changes)} movies in {MOVIES_FILE.relative_to(ROOT)}")
+    print(f"Updated {total_changes} covers in total.")
     return 0
 
 

@@ -66,23 +66,23 @@ python tools/validate_data.py
 | `title` | 作品名 |
 | `category` | `games` / `movies` / `tv`，与文件名一致 |
 | `score` | 0–10 的数字评分 |
-| `tags` | 字符串数组 |
+| `tags` | 字符串数组；可包含类型和系列标签（如 `侏罗纪`、`超级英雄`、`漫威`），用于筛选 |
 | `review` | 短评，可为空字符串 |
 | `achievement` | 布尔值，仅 `games` 使用；`true` 时卡片右上角显示奖杯 |
 | `cover` | 本地相对路径或 HTTPS 远程地址，推荐 2:3 竖版；没有时为空字符串 |
 | `steamAppId` | Steam App ID，仅 `games` 使用；用于加载 Steam 竖版库封面 |
-| `tmdbId` | TMDB 电影/剧集 ID，电影或剧集可选；用于标记来源与同步电影封面 |
+| `tmdbId` | TMDB 电影/剧集 ID，电影或剧集可选；用于标记来源与同步封面 |
 
 游戏封面按 `steamAppId` 请求 Steam 的 `library_600x900.jpg`，失败时回退到本地 `cover`，再失败显示统一占位图。封面始终完整显示，不裁切；本地封面比例不是 2:3 时会留白并产生校验警告。第三方图片不要标成自己的原创或开源素材。
 
-电影海报可以使用 TMDB 官方图片 CDN 的 HTTPS 地址，不必把图片存进仓库。为电影填写 `tmdbId` 后，可运行脚本刷新封面；默认只预览，确认后再写入：
+电影和剧集海报可以使用 TMDB 图片 CDN 的 HTTPS 地址，不必把图片存进仓库。为作品填写 `tmdbId` 后，可运行脚本刷新封面；默认只预览，确认后再写入：
 
 ```powershell
 python tools/sync_tmdb.py --key-file <仓库外的密钥文件>
 python tools/sync_tmdb.py --key-file <仓库外的密钥文件> --apply
 ```
 
-密钥文件可包含 TMDB v3 API Key 或 v4 只读访问令牌，只放在仓库外，也可通过环境变量 `TMDB_API_KEY` 或 `TMDB_READ_ACCESS_TOKEN` 提供。脚本默认保留手写 `tags`；加 `--update-tags` 才会改用 TMDB 类型覆盖。默认 API 地址为 `api.tmdb.org`，可用 `TMDB_API_BASE` 覆盖；图片默认使用同一 TMDB 图片 CDN 的 `images.tmdb.org` 域名，可用 `TMDB_IMAGE_BASE` 覆盖。同步后运行校验脚本。
+密钥文件可包含 TMDB v3 API Key 或 v4 只读访问令牌，只放在仓库外，也可通过环境变量 `TMDB_API_KEY` 或 `TMDB_READ_ACCESS_TOKEN` 提供。脚本默认同时处理 `movies.json` 和 `tv.json`，可用 `--category movies` 或 `--category tv` 只更新一类。脚本默认保留手写 `tags`；加 `--update-tags` 才会改用 TMDB 类型覆盖，会同时丢掉系列标签。默认 API 地址为 `api.tmdb.org`，可用 `TMDB_API_BASE` 覆盖；图片默认使用同一 TMDB 图片 CDN 的 `images.tmdb.org` 域名，可用 `TMDB_IMAGE_BASE` 覆盖。同步后运行校验脚本。
 
 使用 TMDB 数据或图片时，要保留“关于”页的 TMDB 官方 logo 与 API 声明；不要修改 logo 或移除署名。官方图片域名是 `image.tmdb.org`，当前使用的 `images.tmdb.org` 指向同一图片 CDN，在部分网络中更稳定。
 

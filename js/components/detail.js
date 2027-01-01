@@ -58,6 +58,7 @@ export class DetailDialog {
     this.onRequestClose = onRequestClose;
     this.currentKey = null;
     this.enterTimer = null;
+    this.coverFrame = null;
     attachPosterFallback(dialog);
 
     dialog.addEventListener('cancel', event => {
@@ -82,6 +83,10 @@ export class DetailDialog {
       clearTimeout(this.enterTimer);
       this.enterTimer = null;
     }
+    if (this.coverFrame) {
+      cancelAnimationFrame(this.coverFrame);
+      this.coverFrame = null;
+    }
     this.dialog.classList.remove('is-entering', 'is-cover-opening');
   }
 
@@ -97,7 +102,33 @@ export class DetailDialog {
     document.documentElement.classList.add('dialog-open');
     if (!this.dialog.open) this.dialog.showModal();
     if (entranceAllowed) {
-      if (coverSource) startCoverMorph({ dialog: this.dialog, source: coverSource });
+      if (coverSource) {
+        let layoutAttempts = 0;
+        const startWhenReady = () => {
+          this.coverFrame = null;
+          if (this.currentKey !== key || !this.dialog.open) return;
+          const target = this.dialog.querySelector('.detail-cover-img');
+          if (!target) return;
+          if (!target.complete) {
+            target.addEventListener('load', () => {
+              if (this.currentKey !== key || !this.dialog.open) return;
+              this.coverFrame = requestAnimationFrame(startWhenReady);
+            }, { once: true });
+            return;
+          }
+          if (target.getBoundingClientRect().width < 2) {
+            if (++layoutAttempts <= 30) {
+              this.coverFrame = requestAnimationFrame(startWhenReady);
+            }
+            return;
+          }
+          this.dialog.classList.add('is-cover-opening');
+          if (!startCoverMorph({ dialog: this.dialog, source: coverSource })) {
+            this.dialog.classList.remove('is-cover-opening');
+          }
+        };
+        this.coverFrame = requestAnimationFrame(startWhenReady);
+      }
       // A card without a usable portrait cover still gets a soft entrance.
       this.enterTimer = window.setTimeout(() => {
         this.dialog.classList.remove('is-entering');

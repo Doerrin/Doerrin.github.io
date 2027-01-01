@@ -10,6 +10,14 @@ function localCoverUrl(cover) {
   return `./${cover}`;
 }
 
+const TMDB_POSTER_SIZE = /\/t\/p\/w\d+\//;
+
+function cardCoverUrl(url) {
+  return TMDB_POSTER_SIZE.test(url)
+    ? url.replace(TMDB_POSTER_SIZE, '/t/p/w342/')
+    : url;
+}
+
 export function getPosterSources(item) {
   const local = localCoverUrl(item.cover);
   const remote = item.category === 'games' && item.steamAppId
@@ -24,11 +32,12 @@ export function getPosterSources(item) {
 function posterMarkup(item, loading, priority) {
   const category = getCategoryLabel(item.category);
   const sources = getPosterSources(item);
+  const cardPrimary = cardCoverUrl(sources.primary);
   const fallback = sources.fallback && sources.fallback !== sources.primary
     ? ` data-fallback="${escapeHtml(sources.fallback)}"`
     : '';
-  const image = sources.primary
-    ? `<img class="poster-img" src="${escapeHtml(sources.primary)}"${fallback} alt="" width="600" height="900" loading="${loading}" decoding="async"${priority ? ' fetchpriority="high"' : ''}>`
+  const image = cardPrimary
+    ? `<img class="poster-img" src="${escapeHtml(cardPrimary)}"${fallback} alt="" width="600" height="900" loading="${loading}" decoding="async"${priority ? ' fetchpriority="high"' : ''}>`
     : '';
   return {
     category,
